@@ -1,0 +1,248 @@
+package com.example.blackcatstore
+
+import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            MainAppRouter()
+        }
+    }
+}
+
+@Composable
+fun MainAppRouter() {
+    // Стан: "store" (Магазин) або "trixelion" (Запущена ОС)
+    var currentScreen by remember { mutableStateOf("store") }
+    var isTrixelionInstalled by remember { mutableStateOf(false) }
+
+    if (currentScreen == "store") {
+        BlackCatStoreScreen(
+            isTrixelionInstalled = isTrixelionInstalled,
+            onInstallComplete = { isTrixelionInstalled = true },
+            onLaunchTrixelion = { currentScreen = "trixelion" }
+        )
+    } else {
+        TrixelionOSScreen(
+            onExitToStore = { currentScreen = "store" }
+        )
+    }
+}
+
+// ==========================================
+// 1. ЕКРАН МАГАЗИНУ BLACK CAT STORE
+// ==========================================
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun BlackCatStoreScreen(
+    isTrixelionInstalled: Boolean,
+    onInstallComplete: () -> Unit,
+    onLaunchTrixelion: () -> Unit
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var isDownloading by remember { mutableStateOf(false) }
+    var progress by remember { mutableFloatStateOf(0f) }
+
+    val goldColor = Color(0xFFD4AF37)
+    val darkBg = Color(0xFF0E0E0E)
+    val cardBg = Color(0xFF1A1A1A)
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(CircleShape)
+                                .background(Color(0xFF1F1F1F))
+                                .border(1.5.dp, goldColor, CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(text = "🐈‍⬛", fontSize = 20.sp)
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column {
+                            Text(
+                                text = "BLACK CAT",
+                                color = goldColor,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 18.sp,
+                                letterSpacing = 1.5.sp
+                            )
+                            Text(
+                                text = "STORE",
+                                color = Color.LightGray,
+                                fontSize = 11.sp,
+                                letterSpacing = 3.sp
+                            )
+                        }
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = darkBg)
+            )
+        },
+        containerColor = darkBg
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Text(
+                text = "Доступні системи",
+                color = Color.White,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+
+            // Головна картка Trixelion OS
+            Card(
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = cardBg),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .border(1.5.dp, goldColor, RoundedCornerShape(16.dp))
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "🛡️ ЗАХИЩЕНО",
+                            color = Color.Black,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier
+                                .background(goldColor, RoundedCornerShape(6.dp))
+                                .padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                        Text(
+                            text = "v1.0 Android • Вбудовано",
+                            color = Color.Gray,
+                            fontSize = 12.sp
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Text(
+                        text = "Trixelion OS",
+                        color = goldColor,
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    Text(
+                        text = "Ізольоване захищене робоче середовище для Android: шифровані нотатки, системний термінал та пісочниця.",
+                        color = Color.LightGray,
+                        fontSize = 14.sp,
+                        lineHeight = 20.sp
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    if (isDownloading) {
+                        LinearProgressIndicator(
+                            progress = { progress },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(8.dp)
+                                .clip(RoundedCornerShape(4.dp)),
+                            color = goldColor,
+                            trackColor = Color(0xFF2E2E2E)
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "Розгортання середовища: ${(progress * 100).toInt()}%",
+                            color = goldColor,
+                            fontSize = 12.sp
+                        )
+                    } else if (!isTrixelionInstalled) {
+                        Button(
+                            onClick = {
+                                isDownloading = true
+                                scope.launch {
+                                    for (i in 1..10) {
+                                        delay(150)
+                                        progress = i / 10f
+                                    }
+                                    isDownloading = false
+                                    onInstallComplete()
+                                    Toast.makeText(context, "Trixelion OS встановлено!", Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = goldColor,
+                                contentColor = Color.Black
+                            ),
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                        ) {
+                            Text("⬇ ЗАВАНТАЖИТИ TRIXELION", fontWeight = FontWeight.Bold)
+                        }
+                    } else {
+                        Button(
+                            onClick = onLaunchTrixelion,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF00E676),
+                                contentColor = Color.Black
+                            ),
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                        ) {
+                            Text("▶ ВІДКРИТИ TRIXELION OS", fontWeight = FontWeight.ExtraBold)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ==========================================
+// 2. ЗАХИЩЕНЕ СЕРЕДОВИЩЕ TRIXELION OS
+// ==========================================
+@Composable
+fun TrixelionOSScreen(onExitToStore: () -> Unit) {
+    var isLocked by remember { mutableStateOf(true) }
+    var pinInput by remember { mutableStateOf("") }
+    var activeModule by remember { mutableStateOf("desktop") } // desktop, notes, terminal
