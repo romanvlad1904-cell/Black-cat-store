@@ -2,81 +2,85 @@
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Black Cat Store</title>
 <style>
-  body { margin: 0; font-family: sans-serif; background: #0e0e0e; color: #fff; }
-  .header { padding: 16px; background: #141414; border-bottom: 1px solid #d4af37; display: flex; align-items: center; gap: 12px; }
-  .logo { width: 42px; height: 42px; border-radius: 50%; border: 2px solid #d4af37; display: flex; align-items: center; justify-content: center; font-size: 22px; background: #1f1f1f; }
-  .title { color: #d4af37; font-weight: bold; font-size: 18px; letter-spacing: 1px; }
-  .container { padding: 16px; }
-  .card { background: #1a1a1a; border: 1.5px solid #d4af37; border-radius: 16px; padding: 16px; }
-  .badge { background: #d4af37; color: #000; font-size: 11px; font-weight: bold; padding: 4px 8px; border-radius: 6px; display: inline-block; margin-bottom: 10px; }
-  .btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-weight: bold; font-size: 15px; cursor: pointer; margin-top: 14px; }
-  .btn-gold { background: #d4af37; color: #000; }
-  .btn-green { background: #00e676; color: #000; display: none; }
-  #os-screen { display: none; padding: 16px; background: #080c10; min-height: 100vh; }
-  .os-box { background: #111921; border: 1px solid #00e5ff; border-radius: 12px; padding: 16px; margin-top: 16px; }
-  input { width: 100%; padding: 12px; margin-top: 10px; border-radius: 8px; border: 1px solid #333; background: #000; color: #fff; box-sizing: border-box; }
+  * { box-sizing: border-box; user-select: none; }
+  body { margin: 0; font-family: 'Roboto', sans-serif; background: #0f0f0f; color: #fff; padding-bottom: 65px; }
+  .top-bar { position: sticky; top: 0; background: #161616; padding: 12px 16px; z-index: 10; border-bottom: 1px solid #262626; }
+  .search-box { background: #242424; border-radius: 24px; padding: 10px 16px; display: flex; align-items: center; gap: 10px; border: 1px solid #333; }
+  .search-box input { background: transparent; border: none; color: #fff; font-size: 15px; width: 100%; outline: none; }
+  .section-title { padding: 16px 16px 8px; font-size: 17px; font-weight: bold; }
+  .featured-card { margin: 0 16px; background: linear-gradient(135deg, #1f1010, #141414); border: 1.5px solid #b71c1c; border-radius: 16px; padding: 16px; }
+  .app-icon { width: 58px; height: 58px; border-radius: 14px; background: #1a0808; display: flex; align-items: center; justify-content: center; font-size: 28px; border: 1px solid #d32f2f; flex-shrink: 0; }
+  .install-btn { background: #d32f2f; color: #fff; border: none; padding: 12px; border-radius: 12px; font-weight: bold; font-size: 14px; width: 100%; cursor: pointer; margin-top: 10px; display: block; text-align: center; text-decoration: none; }
+  .sandbox-btn { background: #222; color: #00e5ff; border: 1px solid #00e5ff; padding: 11px; border-radius: 12px; font-weight: bold; font-size: 13px; width: 100%; cursor: pointer; margin-top: 8px; }
+  #os-screen { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #080c10; z-index: 100; padding: 16px; overflow-y: auto; }
+  .os-card { background: #111921; border: 1px solid #00e5ff; border-radius: 12px; padding: 16px; margin-top: 16px; }
 </style>
 </head>
 <body>
 
-<div id="store-screen">
-  <div class="header">
-    <div class="logo">🐈‍⬛</div>
-    <div>
-      <div class="title">BLACK CAT STORE</div>
-      <div style="font-size: 11px; color: #aaa; letter-spacing: 2px;">ЗАХИЩЕНИЙ КАТАЛОГ</div>
+<div id="store-view">
+  <div class="top-bar">
+    <div class="search-box">
+      <span>🐈‍⬛</span>
+      <input type="text" placeholder="Пошук у Black Cat Store...">
     </div>
   </div>
-  <div class="container">
-    <div class="card">
-      <div class="badge">🛡️ ЗАХИЩЕНО</div>
-      <h2 style="margin: 0; color: #d4af37;">Trixelion OS</h2>
-      <p style="color: #ccc; font-size: 14px; line-height: 1.4;">Захищене робоче середовище з пісочницею та локальним сейфом нотаток.</p>
-      <button id="dl-btn" class="btn btn-gold" onclick="installOS()">⬇ ЗАВАНТАЖИТИ TRIXELION</button>
-      <button id="open-btn" class="btn btn-green" onclick="openOS()">▶ ВІДКРИТИ TRIXELION OS</button>
+
+  <div class="section-title">Вибір редакції Black Cat</div>
+  <div class="featured-card">
+    <div style="display:flex; gap:14px; align-items:center;">
+      <div class="app-icon">🛡️</div>
+      <div>
+        <div style="color:#ff5252; font-size:19px; font-weight:bold;">Trixelion OS</div>
+        <div style="font-size:12px; color:#aaa; margin-top:2px;">Захищене робоче середовище</div>
+        <div style="font-size:12px; color:#ff8a80; margin-top:2px;">4.9 ★ • APK • Пісочниця</div>
+      </div>
     </div>
+    <p style="font-size:13px; color:#ccc; margin:12px 0;">Окрема програма для Android з ізольованим середовищем та захищеним сейфом даних.</p>
+    
+    <!-- Кнопка реального завантаження APK-файлу -->
+    <a id="download-apk-btn" href="https://github.com" class="install-btn" onclick="startRealDownload()">⬇ Скачати та встановити APK</a>
+    
+    <!-- Кнопка миттєвого запуску без встановлення -->
+    <button class="sandbox-btn" onclick="launchTrixelion()">▶ Запустити вбудовану версію</button>
   </div>
 </div>
 
 <div id="os-screen">
   <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #00e5ff; padding-bottom:12px;">
     <strong style="color:#00e5ff;">🛡️ TRIXELION OS // SANDBOX</strong>
-    <button onclick="closeOS()" style="background:#ff5252; color:#fff; border:none; padding:6px 12px; border-radius:6px; font-weight:bold;">Вихід</button>
+    <button onclick="exitTrixelion()" style="background:#ff5252; color:#fff; border:none; padding:6px 14px; border-radius:8px; font-weight:bold;">Вихід</button>
   </div>
-  <div class="os-box">
-    <h3 style="margin-top:0; color:#00e5ff;">📝 Сейф нотаток</h3>
-    <input type="text" id="note-input" placeholder="Введіть секретний запис...">
-    <button class="btn" style="background:#00e5ff; color:#000;" onclick="addNote()">Зберегти в сейф</button>
-    <div id="notes-list" style="margin-top:14px; font-size:14px; color:#00e676;"></div>
+  <div class="os-card">
+    <h3 style="margin-top:0; color:#00e5ff;">📝 Захищений сейф</h3>
+    <input type="text" id="note-text" placeholder="Введіть секретний запис..." style="width:100%; padding:12px; border-radius:8px; border:1px solid #333; background:#000; color:#fff;">
+    <button onclick="saveNote()" style="width:100%; padding:12px; margin-top:10px; border:none; border-radius:8px; background:#00e5ff; color:#000; font-weight:bold;">Зберегти локально</button>
+    <div id="notes-container" style="margin-top:12px;"></div>
   </div>
 </div>
 
 <script>
-  function installOS() {
-    const btn = document.getElementById('dl-btn');
-    btn.innerText = 'Встановлення середовища...';
+  function startRealDownload() {
+    const btn = document.getElementById('download-apk-btn');
+    btn.innerText = '⏳ Завантаження Trixelion.apk...';
     setTimeout(() => {
-      btn.style.display = 'none';
-      document.getElementById('open-btn').style.display = 'block';
-    }, 1200);
+      btn.innerText = '⬇ Скачати та встановити APK';
+    }, 3000);
   }
-  function openOS() {
-    document.getElementById('store-screen').style.display = 'none';
+  function launchTrixelion() {
     document.getElementById('os-screen').style.display = 'block';
   }
-  function closeOS() {
+  function exitTrixelion() {
     document.getElementById('os-screen').style.display = 'none';
-    document.getElementById('store-screen').style.display = 'block';
   }
-  function addNote() {
-    const input = document.getElementById('note-input');
-    if (input.value.trim() !== '') {
-      const list = document.getElementById('notes-list');
-      list.innerHTML += '<div style="padding:10px; background:#000; margin-top:8px; border-radius:6px; border:1px solid #1e2d3d;">🔐 ' + input.value + '</div>';
-      input.value = '';
+  function saveNote() {
+    const inp = document.getElementById('note-text');
+    if (inp.value.trim()) {
+      document.getElementById('notes-container').innerHTML += '<div style="background:#000; padding:10px; border-radius:8px; margin-top:8px; color:#00e676; border:1px solid #1e2d3d;">🔐 ' + inp.value + '</div>';
+      inp.value = '';
     }
   }
 </script>
